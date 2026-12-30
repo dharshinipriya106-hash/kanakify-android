@@ -1,0 +1,67 @@
+name: Prepare Kanakify test release
+on:
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check history for common secrets and private files
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, pathlib, sys
+          patterns = {
+            'private key': rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----',
+            'Google API key': rb'AIza[0-9A-Za-z_-]{35}',
+            'GitHub token': rb'(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{35,})',
+            'AWS access key': rb'(?:AKIA|ASIA)[A-Z0-9]{16}',
+            'OpenAI key': rb'sk-(?:proj-)?[A-Za-z0-9_-]{32,}',
+            'Slack token': rb'xox[baprs]-[A-Za-z0-9-]{20,}',
+            'service-account key': rb'"private_key"[ ]*:[ ]*"[^"]{30,}',
+            'literal password or secret': rb'(?i)(?:password|api[_-]?key|client[_-]?secret|access[_-]?token)[ ]*[:=][ ]*"[A-Za-z0-9_+/=-]{20,}"'
+          }
+          findings = set()
+          entries = subprocess.check_output(['git','rev-list','--objects','--all']).decode().splitlines()
+          for entry in entries:
+              fields = entry.split(' ',1)
+              if len(fields) != 2: continue
+              oid,path = fields
+              kind = subprocess.check_output(['git','cat-file','-t',oid]).strip()
+              if kind != b'blob': continue
+              p = pathlib.PurePosixPath(path)
+              n = p.name.lower()
+              if (n.startswith('.env') and n not in ('.env.example','.env.sample','.env.template')) or p.suffix.lower() in ('.pem','.p12','.pfx','.jks','.keystore','.key','.sqlite','.db') or n in ('google-services.json','service-account.json','credentials.json','local.properties'):
+                  findings.add((path,'potential private file'))
+              size = int(subprocess.check_output(['git','cat-file','-s',oid]))
+              if size > 10000000: continue
+              data = subprocess.check_output(['git','cat-file','blob',oid])
+              for category,pattern in patterns.items():
+                  if re.search(pattern,data): findings.add((path,category))
+          for p,c in sorted(findings): print(f'Review required: {p}: {c}')
+          if findings: sys.exit('Potential secrets/private files found; do not publish.')
+          print('Common credential and private-file scan passed across Git history. Manual review still recommended.')
+          PY
+      - name: Fetch and validate existing APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/kanakify-artifact"
+          gh run download 52732262063 --name Kanakify-debug --dir "$RUNNER_TEMP/kanakify-artifact"
+          mapfile -t apks < <(find "$RUNNER_TEMP/kanakify-artifact" -type f -name '*.apk')
+          test "${#apks[@]}" -eq 1
+          cp "${apks[0]}" "$RUNNER_TEMP/Kanakify-debug.apk"
+          unzip -tq "$RUNNER_TEMP/Kanakify-debug.apk"
+          sha256sum "$RUNNER_TEMP/Kanakify-debug.apk"
+      - name: Create test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release create v0.1.0-test "$RUNNER_TEMP/Kanakify-debug.apk#Kanakify Android test APK" --target 1b7bc0ebc17e88d1d54cbffea6d3a663d59e95d2 --title 'Kanakify v0.1.0 Test' --notes 'Debug APK for Android testing only. Google sign-in and on-device behaviour are not verified. Not a production release.' --prerelease
