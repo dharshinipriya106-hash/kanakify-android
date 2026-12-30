@@ -1,0 +1,52 @@
+name: Test released APK on Android 12
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools emulator system-images;android-31;google_apis;x86_64'
+      - name: Download released APK and verify checksum
+        run: |
+          curl --fail --location --retry 2 -o "$RUNNER_TEMP/Kanakify-debug.apk" 'https://github.com/dharshinipriya106-hash/kanakify-android/releases/download/v0.1.0-test/Kanakify-debug.apk'
+          echo "d8e088bd153213599bbae33d536499c61502bca1ba2b17beff03b7b57e153f02  $RUNNER_TEMP/Kanakify-debug.apk" | sha256sum -c -
+      - name: Boot clean Android 12 emulator
+        shell: bash
+        run: |
+          test -e /dev/kvm
+          sudo chmod 666 /dev/kvm
+          echo no | avdmanager create avd --name KanakifyApi31 --package 'system-images;android-31;google_apis;x86_64' --force
+          "$ANDROID_HOME/emulator/emulator" -avd KanakifyApi31 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 240 adb wait-for-device
+          for i in {1..80}; do
+            if [ "$(adb shell getprop sys.boot_completed | tr -d '[:space:]')" = 1 ]; then break; fi
+            sleep 5
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '[:space:]')" = 1
+          adb shell getprop ro.build.version.sdk
+          adb shell df -h /data
+      - name: Verify clean install and app launch
+        shell: bash
+        run: |
+          adb logcat -c
+          if ! timeout 180 adb install "$RUNNER_TEMP/Kanakify-debug.apk"; then
+            adb logcat -d -s PackageManager PackageInstaller installd AndroidRuntime | tail -n 180
+            exit 1
+          fi
+          adb shell pm path com.aistudio.vehicleledger.tnvlrx
+          adb shell monkey -p com.aistudio.vehicleledger.tnvlrx -c android.intent.category.LAUNCHER 1
+          sleep 8
+          if ! adb shell pidof com.aistudio.vehicleledger.tnvlrx; then
+            adb logcat -d -s AndroidRuntime | tail -n 100
+            exit 1
+          fi
+          echo 'PASS: exact released APK installed and app process launched on API 31.'
+      - name: Emulator diagnostics
+        if: failure()
+        run: |
+          if [ -f "$RUNNER_TEMP/emulator.log" ]; then tail -n 60 "$RUNNER_TEMP/emulator.log"; fi
