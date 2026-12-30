@@ -1,0 +1,6 @@
+{
+  "name": "Kanakify",
+  "description": "Your Money. Your Control. Offline-first Android ledger for transport, travels, and building-material businesses with Excel (.xlsx) exports, party settlements, fleet docs, and financial reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

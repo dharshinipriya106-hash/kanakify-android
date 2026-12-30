@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_navy">#0B2050</color>
+    <color name="brand_royal_blue">#123F88</color>
+    <color name="brand_orange">#FF7A00</color>
+    <color name="surface_icy">#F2F6FC</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+</resources>

@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Kanakify</string>
+    <string name="brand_tagline">உங்கள் பணம். உங்கள் கட்டுப்பாடு.</string>
+    <string name="hero_tagline">ஒவ்வொரு ரூபாயும் முக்கியம்.</string>
+
+    <!-- Notifications (Tamil ta-IN) -->
+    <string name="notif_channel_docs_name">ஆவண காலாவதி நினைவூட்டல்கள்</string>
+    <string name="notif_channel_docs_desc">FC, காப்பீடு, அனுமதி, PUC மற்றும் வரி புதுப்பிப்பு எச்சரிக்கைகள்</string>
+    <string name="notif_doc_title_format">%1$s · %2$s காலாவதி</string>
+    <string name="notif_doc_expires_today">இன்று காலாவதியாகிறது (%1$s).</string>
+    <string name="notif_doc_expires_days">%1$d நாட்களில் காலாவதியாகிறது (%2$s).</string>
+    <string name="notif_doc_default_body">வாகன ஆவணம் விரைவில் காலாவதியாகிறது</string>
+
+    <!-- Common accessibility & voice (Tamil ta-IN) -->
+    <string name="cd_back">பின்செல்</string>
+    <string name="cd_close">மூடு</string>
+    <string name="cd_voice_entry">குரல் பதிவு</string>
+    <string name="cd_speak_summary">சுருக்கத்தை வாசிக்கவும்</string>
+    <string name="cd_stop_speaking">வாசிப்பதை நிறுத்துக</string>
+    <string name="cd_notifications">ஆவண நினைவூட்டல்கள்</string>
+    <string name="cd_owner_profile">உரிமையாளர் மற்றும் நிறுவன விவரம்</string>
+    <string name="cd_add_entry">புதிய பதிவு சேர்</string>
+    <string name="cd_export_excel">Excel ஏற்றுமதி</string>
+    <string name="cd_splash_motion">Kanakify வேன் கணக்குப் புத்தகம் மற்றும் ரூபாய் சின்னத்தை நோக்கிச் செல்லும் காட்சி</string>
+    <string name="loading_ledger">உங்கள் கணக்கு ஏற்றப்படுகிறது…</string>
+    <string name="loading_exporting_excel">Excel கோப்பு தயாராகிறது…</string>
+    <string name="load_error_title">கணக்கை ஏற்ற முடியவில்லை</string>
+    <string name="retry">மீண்டும் முயற்சி</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.VehicleLedger" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/surface_icy</item>
+    </style>
+
+    <style name="Theme.Kanakify.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand_royal_blue</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_k_logo</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/brand_royal_blue</item>
+        <item name="postSplashScreenTheme">@style/Theme.VehicleLedger</item>
+    </style>
+</resources>

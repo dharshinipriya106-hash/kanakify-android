@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Kanakify</string>
+    <string name="brand_tagline">Your Money. Your Control.</string>
+    <string name="hero_tagline">Every Rupee Counts.</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_docs_name">Document Expiry Reminders</string>
+    <string name="notif_channel_docs_desc">Alerts for upcoming FC, Insurance, Permit, PUC, and Tax renewals</string>
+    <string name="notif_doc_title_format">%1$s · %2$s due</string>
+    <string name="notif_doc_expires_today">Expires today (%1$s).</string>
+    <string name="notif_doc_expires_days">Expires in %1$d days (%2$s).</string>
+    <string name="notif_doc_default_body">Vehicle document expiring soon</string>
+
+    <!-- Common accessibility & voice -->
+    <string name="cd_back">Back</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_voice_entry">Voice Entry</string>
+    <string name="cd_speak_summary">Read summary aloud</string>
+    <string name="cd_stop_speaking">Stop reading aloud</string>
+    <string name="cd_notifications">Document Reminders</string>
+    <string name="cd_owner_profile">Owner and Company Profile</string>
+    <string name="cd_add_entry">Add entry</string>
+    <string name="cd_export_excel">Export Excel workbook</string>
+    <string name="cd_splash_motion">Kanakify fleet van moving to ledger and rupee icon</string>
+    <string name="loading_ledger">Loading your ledger…</string>
+    <string name="loading_exporting_excel">Preparing Excel workbook…</string>
+    <string name="load_error_title">Could not load your ledger</string>
+    <string name="retry">Retry</string>
+</resources>
