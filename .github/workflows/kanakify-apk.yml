@@ -1,0 +1,49 @@
+name: Build Kanakify test APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Read Gradle version
+        id: gradle_version
+        run: |
+          version=$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | sed 's/.*gradle-//; s/-bin.zip.*//; s/-all.zip.*//')
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ steps.gradle_version.outputs.version }}
+      - name: Install Android SDK platform
+        run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-37" ]; then
+            sdkmanager --install "platforms;android-37"
+          fi
+      - name: Create test signing key if absent
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+      - name: Build debug APK
+        run: gradle :app:assembleDebug --no-daemon
+      - name: Verify APK and create download file
+        run: |
+          test -s app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Kanakify-debug.apk
+          unzip -tq dist/Kanakify-debug.apk
+          sha256sum dist/Kanakify-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kanakify-debug
+          path: dist/Kanakify-debug.apk
+          if-no-files-found: error
+          retention-days: 7
