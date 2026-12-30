@@ -26,14 +26,12 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
-      - name: Locate and install required Android 37 SDK
+      - name: Install verified Android 37.0 SDK package
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER=$(command -v sdkmanager); fi
-          "$SDKMANAGER" --list --channel=3 > sdk-packages.txt
-          grep -E 'platforms;android-37|platforms;android-CinnamonBun|build-tools;37' sdk-packages.txt || true
-          "$SDKMANAGER" --channel=3 --install 'platforms;android-37'
-          test -f "$ANDROID_HOME/platforms/android-37/android.jar"
+          "$SDKMANAGER" --channel=3 --install 'platforms;android-37.0' 'build-tools;37.0.0'
+          test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"
       - name: Create test signing key if absent
         run: |
           if [ ! -f debug.keystore ]; then
@@ -47,6 +45,7 @@ jobs:
           mkdir -p dist
           cp app/build/outputs/apk/debug/app-debug.apk dist/Kanakify-debug.apk
           unzip -tq dist/Kanakify-debug.apk
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs dist/Kanakify-debug.apk
           sha256sum dist/Kanakify-debug.apk
       - uses: actions/upload-artifact@v4
         with:
